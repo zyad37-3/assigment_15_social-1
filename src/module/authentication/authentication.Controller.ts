@@ -17,28 +17,28 @@ router.post("/sighup",
             return { status: 200, data }
         }))
 router.post("/confirm_Email",
-    validation(validator.confirmEmailSchema), 
+    validation(validator.confirmEmailSchema),
     responseFormatter(
-    async (req: Request, res: Response, next: NextFunction) => {
-    await authService.confirmEmail(req.validate.body)
- 
+        async (req: Request, res: Response, next: NextFunction) => {
+            await authService.confirmEmail(req.validate.body)
 
-}))
+
+        }))
 
 
 router.post("/resend_Confirm_Email",
-     validation(validator.resendConfirmEmailSchema), 
+    validation(validator.resendConfirmEmailSchema),
     responseFormatter(
-    async (req: Request, res: Response, next: NextFunction) => {
-    await authService.resendConfirmEmail(req.validate.body)
- 
+        async (req: Request, res: Response, next: NextFunction) => {
+            await authService.resendConfirmEmail(req.validate.body)
 
-}))
+
+        }))
 router.post("/login",
     validation(validator.loginSchema),
     responseFormatter(
         async (req: Request, res: Response, next: NextFunction): Promise<IResponse<ILoginResponse>> => {
-            const data = await authService.login(req.validate.body,getIssuer(req))
+            const data = await authService.login(req.validate.body, getIssuer(req))
             return { status: 200, data }
         }))
 

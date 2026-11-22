@@ -27,9 +27,9 @@ class CommentService {
         if (!account) {
             throw new expiation_1.BadRequestException("invalid post");
         }
-        const attachments = await Promise.all((files ?? [])?.map(file => this.cloudService.updateAccess({
+        const attachments = await Promise.all((files ?? [])?.map(file => this.cloudService.uploadAsset({
             file,
-            folder: `User/${user._id}`
+            path: `User/${user._id}`
         })));
         const create = await this.commentRepository.create({
             data: {
@@ -98,7 +98,7 @@ class CommentService {
         }
         return deleteComment;
     }
-    async updatePost(commentId, { content }, files, user) {
+    async updateComment(commentId, { content }, files, user) {
         const commentExist = await this.commentRepository.findOne({
             filter: {
                 _id: commentId,
@@ -108,9 +108,9 @@ class CommentService {
         if (!commentExist) {
             throw new expiation_1.BadRequestException("invalid comment");
         }
-        const newAttachments = await Promise.all((files ?? []).map(file => this.cloudService.updateAccess({
+        const newAttachments = await Promise.all((files ?? []).map(file => this.cloudService.uploadAsset({
             file,
-            folder: `User/${user._id}`
+            path: `User/${user._id}`
         })));
         const attachments = [
             ...(commentExist.attachment ?? []),

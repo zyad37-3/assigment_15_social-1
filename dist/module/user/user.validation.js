@@ -33,46 +33,28 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.resetForgotPasswordSchema = exports.resendConfirmEmailSchema = exports.confirmEmailSchema = exports.signupSchema = exports.loginSchema = exports.login = void 0;
+exports.acceptFriendRequest = exports.sendFriendRequest = exports.resetForgotPasswordSchema = exports.resendConfirmEmailSchema = exports.followSchema = exports.updateSchema = void 0;
 const z = __importStar(require("zod"));
 const enum_1 = require("../../common/enum");
 const validation_js_1 = require("../../common/utils/validation.js");
-const login = (lang) => {
-    return z.strictObject({
-        email: validation_js_1.generalValidationFields.email(lang),
-        password: validation_js_1.generalValidationFields.password(lang)
-    });
-};
-exports.login = login;
-const loginSchema = (lang) => {
+const updateSchema = (lang) => {
     return z.object({
-        body: (0, exports.login)(lang),
-    });
-};
-exports.loginSchema = loginSchema;
-const signupSchema = (lang) => {
-    return z.object({
-        body: (0, exports.login)(lang).safeExtend({
-            userName: validation_js_1.generalValidationFields.userName(lang),
-            phone: validation_js_1.generalValidationFields.phone(lang),
-            confirmpassword: validation_js_1.generalValidationFields.password(lang).optional(),
-            role: validation_js_1.generalValidationFields.role(lang).optional()
-        }).refine((value) => value.password === value.confirmpassword, {
-            error: lang === enum_1.LangEnum.EN ? "Passwords don't match" : "كلمتا المرور غير متطابقتين",
-            path: ["confirmpassword"],
+        body: z.strictObject({
+            firstName: z.string().min(3).optional(),
+            phone: validation_js_1.generalValidationFields.phone(lang).optional(),
+            gender: validation_js_1.generalValidationFields.gender(lang).optional(),
         })
     });
 };
-exports.signupSchema = signupSchema;
-const confirmEmailSchema = (lang) => {
+exports.updateSchema = updateSchema;
+const followSchema = (lang) => {
     return z.object({
-        body: z.strictObject({
-            email: validation_js_1.generalValidationFields.email(lang),
-            otp: validation_js_1.generalValidationFields.otp(lang)
-        }),
+        params: z.strictObject({
+            followingId: validation_js_1.generalValidationFields.id(lang)
+        })
     });
 };
-exports.confirmEmailSchema = confirmEmailSchema;
+exports.followSchema = followSchema;
 const resendConfirmEmailSchema = (lang) => {
     return z.object({
         body: z.strictObject({
@@ -95,3 +77,20 @@ const resetForgotPasswordSchema = (lang) => {
     });
 };
 exports.resetForgotPasswordSchema = resetForgotPasswordSchema;
+const sendFriendRequest = (lang) => {
+    return z.object({
+        body: z.strictObject({
+            receiverId: validation_js_1.generalValidationFields.id(lang),
+            note: z.string().optional()
+        })
+    });
+};
+exports.sendFriendRequest = sendFriendRequest;
+const acceptFriendRequest = (lang) => {
+    return z.object({
+        params: z.strictObject({
+            friendRequestId: validation_js_1.generalValidationFields.id(lang),
+        })
+    });
+};
+exports.acceptFriendRequest = acceptFriendRequest;

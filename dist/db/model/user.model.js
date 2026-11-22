@@ -49,6 +49,10 @@ const userSchema = new mongoose_1.default.Schema({
         type: Date,
         default: Date.now
     },
+    friends: [{
+            type: mongoose_1.default.Types.ObjectId,
+            ref: "User"
+        }],
     changeStatusAt: Date,
     status: { type: Number, enum: user_enum_js_1.AccountStatusEnum, default: user_enum_js_1.AccountStatusEnum.ACTIVE }
 }, {

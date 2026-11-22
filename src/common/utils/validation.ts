@@ -1,6 +1,6 @@
 
 import * as z from "zod";
-import { roleEnum } from "../enum/user.enum.js";
+import { genderEnum, roleEnum } from "../enum/user.enum.js";
 import { LangEnum } from "../enum/security.tokenTypeEnum.js";
 import mongoose from "mongoose";
 
@@ -52,6 +52,10 @@ const validationMessage :any = {
     10: {
         ar: "يتكون من 6 ارقام otp لازم يكون ",
         en: "you should otp is 6 number",
+    },
+    11: {
+        ar: "(male or female) لازم تختار ما بين",
+        en: "you should male or female",
     },
 };
 
@@ -125,6 +129,13 @@ export const generalValidationFields = {
             message: getValidationMessage({
                 lang,
                 code: 9,
+            }),
+        }),
+    gender: (lang:LangEnum) =>
+        z.enum(genderEnum, {
+            message: getValidationMessage({
+                lang,
+                code: 11,
             }),
         }),
     otp: (lang:LangEnum) =>

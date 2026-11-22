@@ -58,7 +58,7 @@ router.patch("/:commentId",
     }),
     validation(validator.updateComment),
     responseFormatter(async (req: Request, res: Response, next: NextFunction) => {
-         const data = await commentService.updatePost(req.params.commentId as string, req.validate.body, req.files as IFile[], req.user)
+         const data = await commentService.updateComment(req.params.commentId as string, req.validate.body, req.files as IFile[], req.user)
         console.log(req.validate.body);
         console.log(req.files);
 

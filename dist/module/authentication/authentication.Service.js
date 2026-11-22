@@ -13,7 +13,9 @@ class Authentication {
     userRepository;
     cashService;
     tokenService;
+    notificationService;
     constructor() {
+        this.notificationService = services_1.notificationService;
         this.cashService = services_1.cashService;
         this.tokenService = services_1.tokenService;
         this.userRepository = new repository_1.UserRepository();
@@ -78,7 +80,7 @@ class Authentication {
         await this.sendEmailOtp({ email, subject: enum_1.EmailSubjectEnum.CONFIRM_EMAIL });
         return;
     }
-    async login({ email, password }, issuer) {
+    async login({ email, password, FCM }, issuer) {
         const user = await this.userRepository.findOne({ filter: { email, confirmEmail: { $exists: true } } });
         if (!user) {
             throw new domain_Exception_1.NotFoundException('user is not found');
@@ -95,6 +97,16 @@ class Authentication {
                 throw new domain_Exception_1.ToManyRequestException("Too many failed attempts. Try again after 2 minutes.");
             }
             throw new domain_Exception_1.NotFoundException('user is not found');
+        }
+        await this.notificationService.sendNotifications({
+            tokens: await this.notificationService.getFCMs({ userId: user._id }),
+            notification: {
+                title: "login session",
+                body: "new login"
+            }
+        });
+        if (FCM) {
+            await this.notificationService.addFCM({ userId: user._id, FCM });
         }
         user.phone = await (0, security_1.decrypt)(user.phone);
         await this.cashService.del({ key: (0, email_1.userEmailTrialsKey)({ email, subject: enum_1.EmailSubjectEnum.FORGOT_PASSWORD }) });

@@ -68,7 +68,7 @@ router.patch("/:commentId", (0, middleware_1.authentication)(), (0, middleware_1
     isRequired: false,
     validation: multer_1.fileValidation.image
 }), (0, middleware_1.validation)(validator.updateComment), (0, middleware_1.responseFormatter)(async (req, res, next) => {
-    const data = await comment_Service_1.commentService.updatePost(req.params.commentId, req.validate.body, req.files, req.user);
+    const data = await comment_Service_1.commentService.updateComment(req.params.commentId, req.validate.body, req.files, req.user);
     console.log(req.validate.body);
     console.log(req.files);
     return { data };

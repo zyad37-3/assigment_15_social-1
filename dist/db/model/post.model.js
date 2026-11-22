@@ -5,15 +5,35 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PostModel = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
+const enum_1 = require("../../common/enum");
+const reactionSchema = new mongoose_1.default.Schema({
+    userId: {
+        type: mongoose_1.default.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+    reaction: {
+        type: Number,
+        enum: enum_1.ReactionEnum,
+        default: enum_1.ReactionEnum.LIKE
+    }
+});
 const postSchema = new mongoose_1.default.Schema({
     userId: {
         type: mongoose_1.default.Schema.Types.ObjectId,
         ref: "User",
         required: true
     },
-    attachment: {
-        type: [String],
-    },
+    mentions: [{
+            type: mongoose_1.default.Schema.Types.ObjectId,
+            ref: "User",
+        }],
+    sharedBy: [{
+            type: mongoose_1.default.Schema.Types.ObjectId,
+            ref: "User",
+        }],
+    allowShare: { type: Boolean, default: true },
+    attachment: [String],
     content: {
         type: String,
         minlength: 2,
@@ -22,6 +42,13 @@ const postSchema = new mongoose_1.default.Schema({
             return this.attachment?.length > 0 ? false : true;
         }
     },
+    privacy: {
+        type: Number,
+        enum: enum_1.PrivacyEnum,
+        default: enum_1.PrivacyEnum.PUBLIC
+    },
+    folderId: { type: Number, required: true },
+    reaction: [reactionSchema]
 }, {
     timestamps: true,
     strict: true,

@@ -40,7 +40,8 @@ const utils_1 = require("../../common/utils");
 const login = (lang) => {
     return z.strictObject({
         email: utils_1.generalValidationFields.email(lang),
-        password: utils_1.generalValidationFields.password(lang)
+        password: utils_1.generalValidationFields.password(lang),
+        FCM: z.string().optional()
     });
 };
 exports.login = login;

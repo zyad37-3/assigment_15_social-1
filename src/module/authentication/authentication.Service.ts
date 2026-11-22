@@ -2,7 +2,7 @@ import { ConflictException, NotFoundException, ToManyRequestException } from "..
 import { ConfirmEmailDto, LoginDto, ResendConfirmEmailDto, SighupDto } from "./dto/authentication.dto";
 
 import { UserRepository } from "../../common/repository";
-import { cashService, CashService, tokenService, TokenService } from "../../common/services";
+import { cashService, CashService, NotificationService, notificationService, tokenService, TokenService } from "../../common/services";
 import { decrypt, encrypt, hash } from "../../common/security";
 import { emailEvent, userEmailKey, userEmailTrialsKey } from "../../common/utils/email";
 import { EmailSubjectEnum } from "../../common/enum";
@@ -16,9 +16,11 @@ export class Authentication {
     private userRepository: UserRepository
     private cashService: CashService
     private tokenService: TokenService
+    private notificationService: NotificationService
     constructor() {
+        this.notificationService = notificationService
         this.cashService = cashService
-        this.tokenService =  tokenService
+        this.tokenService = tokenService
         this.userRepository = new UserRepository()
     }
 
@@ -52,7 +54,7 @@ export class Authentication {
 
 
 
-    async signup({ email, password, userName, phone }: SighupDto["body"]):Promise<IUser> {
+    async signup({ email, password, userName, phone }: SighupDto["body"]): Promise<IUser> {
         const user = await this.userRepository.findOne({ filter: { email } })
         if (user) {
             throw new ConflictException('user is exist ')
@@ -72,7 +74,7 @@ export class Authentication {
         return account
     }
 
-    async confirmEmail({ email, otp }: ConfirmEmailDto) :Promise<void>{
+    async confirmEmail({ email, otp }: ConfirmEmailDto): Promise<void> {
         const account = await this.userRepository.findOne({ filter: { email: email, confirmEmail: { $exists: false } } })
         if (!account) {
             throw new NotFoundException('invalid account ')
@@ -89,7 +91,7 @@ export class Authentication {
         return;
 
     }
-    async resendConfirmEmail({ email }: ResendConfirmEmailDto):Promise<void> {
+    async resendConfirmEmail({ email }: ResendConfirmEmailDto): Promise<void> {
         const user = await this.userRepository.findOne({ filter: { email: email, confirmEmail: { $exists: false } } })
         if (!user) {
             throw new NotFoundException('invalid account ')
@@ -99,37 +101,44 @@ export class Authentication {
         return;
 
     }
-     async login({ email, password }:LoginDto, issuer:string):Promise<ILoginResponse> {
-    const user = await this.userRepository.findOne({ filter: { email, confirmEmail: { $exists: true } } })
+    async login({ email, password, FCM }: LoginDto, issuer: string): Promise<ILoginResponse> {
+        const user = await this.userRepository.findOne({ filter: { email, confirmEmail: { $exists: true } } })
 
-    if (!user) {
-        throw new NotFoundException('user is not found' )
-    }
-    //عدد محاولات ادخال كلمة السر
-    const existTtl  = await this.cashService.ttl({ key: userEmailTrialsKey({ email, subject: EmailSubjectEnum.FORGOT_PASSWORD }) })
-    if (existTtl  > 0) {
-        throw new ToManyRequestException( `Try again after ${existTtl} seconds` )
-    }
-    const match = await compare(password, user.password)
-
-    if (!match) {
-
-        const currentTrials = await this.cashService.incrBy({ key: userEmailTrialsKey({ email, subject: EmailSubjectEnum.FORGOT_PASSWORD }) })
-
-        if (currentTrials >= 5) {
-            await this.cashService.expire({ key: userEmailTrialsKey({ email, subject: EmailSubjectEnum.FORGOT_PASSWORD }), ttl: 120 })
-            throw new ToManyRequestException( "Too many failed attempts. Try again after 2 minutes.");
+        if (!user) {
+            throw new NotFoundException('user is not found')
         }
-        throw new NotFoundException( 'user is not found' )
+        //عدد محاولات ادخال كلمة السر
+        const existTtl = await this.cashService.ttl({ key: userEmailTrialsKey({ email, subject: EmailSubjectEnum.FORGOT_PASSWORD }) })
+        if (existTtl > 0) {
+            throw new ToManyRequestException(`Try again after ${existTtl} seconds`)
+        }
+        const match = await compare(password, user.password)
 
+        if (!match) {
+
+            const currentTrials = await this.cashService.incrBy({ key: userEmailTrialsKey({ email, subject: EmailSubjectEnum.FORGOT_PASSWORD }) })
+
+            if (currentTrials >= 5) {
+                await this.cashService.expire({ key: userEmailTrialsKey({ email, subject: EmailSubjectEnum.FORGOT_PASSWORD }), ttl: 120 })
+                throw new ToManyRequestException("Too many failed attempts. Try again after 2 minutes.");
+            }
+            throw new NotFoundException('user is not found')
+
+        }
+        await this.notificationService.sendNotifications({
+            tokens: await this.notificationService.getFCMs({ userId: user._id }),
+            notification:{
+                title:"login session",
+                body:"new login"
+            }
+        })
+        if (FCM) {
+            await this.notificationService.addFCM({ userId: user._id, FCM })
+        }
+        user.phone = await decrypt(user.phone as string)
+        await this.cashService.del({ key: userEmailTrialsKey({ email, subject: EmailSubjectEnum.FORGOT_PASSWORD }) })
+        return await this.tokenService.createLoginCredentials({ user, issuer })
     }
-
-
-    user.phone = await decrypt(user.phone as string)
-    await this.cashService.del({ key: userEmailTrialsKey({ email, subject: EmailSubjectEnum.FORGOT_PASSWORD }) })
-    return await this.tokenService.createLoginCredentials({ user, issuer })
-
-}
 
 }
 

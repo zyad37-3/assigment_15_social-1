@@ -11,7 +11,7 @@
       "name": "authentication",
       "item": [
         {
-          "name": "/auth/sighup",
+          "name": "auth/sighup",
           "request": {
             "method": "POST",
             "header": [],
@@ -38,13 +38,13 @@
           "response": []
         },
         {
-          "name": "confirm_Email Copy",
+          "name": "confirm_Email",
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"otp\":\"997632\"\r\n}",
+              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"otp\":\"348030\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -65,7 +65,7 @@
           "response": []
         },
         {
-          "name": "resend_Confirm_Email Copy",
+          "name": "resend_Confirm_Email",
           "request": {
             "method": "POST",
             "header": [],
@@ -115,7 +115,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"password\":\"12345\"\r\n}",
+              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"password\":\"12345\",\r\n    \"FCM\":\"f11ObSaadwQ-blqsgSxzt0:APA91bEq5Tr_TohDd0tJVUWr3foL9XxqlLd9c2u-IAwgHMFevaBJoRR1vy29sWY_1u60qNnlw12011o_k-sU01ItAyTeOtTwLg37a3OCLRb2iH8VgKlx9IU\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -140,6 +140,59 @@
     {
       "name": "user",
       "item": [
+        {
+          "name": "follow",
+          "item": [
+            {
+              "name": "follow",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "authorization",
+                    "value": "{{BEARER_ACCESS_TOKEN}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{BASE_URL}}/user/follow/6afb0cb92b259fb82358b8cf",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "user",
+                    "follow",
+                    "6afb0cb92b259fb82358b8cf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Unfollow",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "authorization",
+                    "value": "{{BEARER_ACCESS_TOKEN}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{BASE_URL}}/user/unfollow/6afb0cb92b259fb82358b8cf",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "user",
+                    "unfollow",
+                    "6afb0cb92b259fb82358b8cf"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
         {
           "name": "profile",
           "request": {
@@ -175,7 +228,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"fristName\":\"azlsa sss\"\r\n    \r\n}",
+              "raw": "{\r\n    \"firstName\": \"zyad\",\r\n    \"phone\":\"+201012745678\"\r\n    \r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -219,7 +272,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "",
+              "raw": "{\r\n    \"FCM\": \"f11ObSaadwQ-blqsgSxzt0:APA91bEq5Tr_TohDd0tJVUWr3foL9XxqlLd9c2u-IAwgHMFevaBJoRR1vy29sWY_1u60qNnlw12011o_k-sU01ItAyTeOtTwLg37a3OCLRb2iH8VgKlx9IU\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -251,7 +304,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"action\":0\r\n}",
+              "raw": "{\r\n    \"action\":0,\r\n     \"FCM\":\"f11ObSaadwQ-blqsgSxzt0:APA91bEq5Tr_TohDd0tJVUWr3foL9XxqlLd9c2u-IAwgHMFevaBJoRR1vy29sWY_1u60qNnlw12011o_k-sU01ItAyTeOtTwLg37a3OCLRb2iH8VgKlx9IU\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -282,16 +335,13 @@
               }
             ],
             "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "attachment",
-                  "type": "file",
-                  "src": [
-                    "/C:/Users/xps/Downloads/97c99772cd20a38748a285c115439e469454a3e0.jpg"
-                  ]
+              "mode": "raw",
+              "raw": "{\r\n\"ContentType\":\"image/jpeg\",\r\n\"Originalname\":\"one.jpg\"\r\n\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
                 }
-              ]
+              }
             },
             "url": {
               "raw": "{{BASE_URL}}/user/profile_image",
@@ -301,6 +351,152 @@
               "path": [
                 "user",
                 "profile_image"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "profile_cover_image",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/xps/Downloads/image.png",
+                    "/C:/Users/xps/Downloads/97c99772cd20a38748a285c115439e469454a3e0.jpg"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user/profile_cover_image?",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "profile_cover_image"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "send-friend-request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"receiverId\":\"6afb0cb12b259fb82358b8ce\",\r\n    \"note\":\"hello\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/user/send-friend-request",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "send-friend-request"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "accept-friend-request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/accept-friend-request/6b034bd1472c722d8c2f2dfc",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "accept-friend-request",
+                "6b034bd1472c722d8c2f2dfc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "unfreind",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/unfriend-request/6afb0cb12b259fb82358b8ce",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "unfriend-request",
+                "6afb0cb12b259fb82358b8ce"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "cancel-friend-request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/user/cancel-friend-request/6b034bd1472c722d8c2f2dfc",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "user",
+                "cancel-friend-request",
+                "6b034bd1472c722d8c2f2dfc"
               ]
             }
           },
@@ -339,10 +535,24 @@
                   "type": "text"
                 },
                 {
-                  "key": "",
-                  "value": "",
-                  "type": "text",
-                  "disabled": true
+                  "key": "allowShare",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "privacy",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "6afb0cb12b259fb82358b8ce",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[1]",
+                  "value": "6afb0cb92b259fb82358b8c8",
+                  "type": "text"
                 }
               ]
             },
@@ -637,6 +847,91 @@
               "path": [
                 "comment",
                 "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "notification",
+      "item": [
+        {
+          "name": "send-notification",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"token\":\"dwbW4IYStxH5tv7LvAXFf7:APA91bFEJiJ8sLdNcITXmlsuiL7c62CMtnhYRY53KysGxUMkZKeW_v4Q83bH-OoeWzGePqF6JuFgrhCGCmN54yJbFFjThI-yR72WC6A6GlOdrESBORHt3gw\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/send-notification",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "send-notification"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipient_id\": \"6af8db94513cd4c0556a6352\",\r\n    \"type\": \"LIKE\",\r\n    \"target_id\": \"6af4f013aed58e4c24d0d944\",\r\n    \"target_model\": \"Post\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/notification",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "notification"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "markAsRead",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/notification/6b02fba7fbb51e2a2ee7e483",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "notification",
+                "6b02fba7fbb51e2a2ee7e483"
               ]
             }
           },

@@ -35,11 +35,15 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.updatePost = exports.createPost = void 0;
 const z = __importStar(require("zod"));
+const enum_1 = require("../../common/enum");
 const validation_js_1 = require("../../common/utils/validation.js");
 const createPost = (lang) => {
     return z.object({
         body: z.strictObject({
             content: z.string().trim().min(2).max(50000).optional(),
+            mentions: z.array(validation_js_1.generalValidationFields.id(lang)).min(1).max(5).optional(),
+            allowShare: z.coerce.boolean().default(true),
+            privacy: z.coerce.number().default(enum_1.PrivacyEnum.PUBLIC)
         }),
         files: z.array(validation_js_1.generalValidationFields.file(lang)).max(5).optional()
     }).superRefine((data, ctx) => {
@@ -48,6 +52,16 @@ const createPost = (lang) => {
                 code: 'custom',
                 path: ['body', 'content'],
                 message: 'missing message content'
+            });
+        }
+        if (data.body.mentions?.length) {
+            data.body.mentions = [...new Set(data.body.mentions)];
+        }
+        if (!Object.values(enum_1.PrivacyEnum).includes(data.body.privacy)) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ["privacy"],
+                message: "invalid privacy"
             });
         }
     });

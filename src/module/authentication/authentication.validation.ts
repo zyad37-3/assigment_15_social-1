@@ -4,7 +4,8 @@ import { generalValidationFields } from "../../common/utils"
 export const login = (lang:LangEnum) => {
     return z.strictObject({
         email: generalValidationFields.email(lang),
-        password: generalValidationFields.password(lang)
+        password: generalValidationFields.password(lang),
+        FCM:z.string().optional()
     })
 }
 export const loginSchema = (lang:LangEnum) => {

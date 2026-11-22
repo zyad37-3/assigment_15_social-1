@@ -1,3 +1,6 @@
 node_modules
 .env.development
 .env.production
+assets
+src/config/*firebase-adminsdk*.json
+.env

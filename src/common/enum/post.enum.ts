@@ -1,4 +1,11 @@
-export enum LikesEnum{
+export enum ReactionEnum{
     LIKE,
-    UNLIKE
+    LOVE,
+    HAPPY,
+    SAD
+}
+export enum PrivacyEnum{
+    PUBLIC,
+    FRIENDS,
+    ONLY_MY
 }

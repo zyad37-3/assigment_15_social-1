@@ -35,9 +35,9 @@ export class CommentService {
         }
         const attachments = await Promise.all(
             (files ?? [])?.map(file =>
-                this.cloudService.updateAccess({
+                this.cloudService.uploadAsset({
                     file,
-                    folder: `User/${user._id}`
+                    path: `User/${user._id}`
                 })
             )
         )
@@ -120,7 +120,7 @@ export class CommentService {
         }
         return deleteComment
     }
-    async updatePost(commentId: string, { content }: updateDto, files: IFile[], user: HUser) {
+    async updateComment(commentId: string, { content }: updateDto, files: IFile[], user: HUser) {
 
         const commentExist = await this.commentRepository.findOne({
             filter: {
@@ -134,9 +134,9 @@ export class CommentService {
         }
         const newAttachments = await Promise.all(
             (files ?? []).map(file =>
-                this.cloudService.updateAccess({
+                this.cloudService.uploadAsset({
                     file,
-                    folder: `User/${user._id}`
+                    path: `User/${user._id}`
                 })
             )
         )

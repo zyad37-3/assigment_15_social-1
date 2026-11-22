@@ -1,12 +1,6 @@
-// export interface ISighup {
-//     userName: string;
-//     email: string;
-//     password: string;
-//     phone: string;
-// }
-// import {z} from "zod";
-// import { confirmEmailSchema, loginSchema, resendConfirmEmailSchema, signupSchema } from "../authentication.validation";
-// export type SighupDto = z.infer<ReturnType<typeof signupSchema>>    
-// export type ConfirmEmailDto = z.infer<ReturnType<typeof confirmEmailSchema>>["body"]    
-// export type ResendConfirmEmailDto = z.infer<ReturnType<typeof resendConfirmEmailSchema>>["body"]   
-// export type LoginDto = z.infer<ReturnType<typeof loginSchema>>["body"]   
+import {z} from "zod";
+import { acceptFriendRequest, followSchema, sendFriendRequest, updateSchema } from "../user.validation";
+ export type UpdateDto = z.infer<ReturnType<typeof updateSchema>>["body"]    
+ export type followDto = z.infer<ReturnType<typeof followSchema>>["params"]    
+ export type sendFriendRequestDto = z.infer<ReturnType<typeof sendFriendRequest>>["body"]    
+ export type AcceptFriendRequestDto = z.infer<ReturnType<typeof acceptFriendRequest>>["params"]    

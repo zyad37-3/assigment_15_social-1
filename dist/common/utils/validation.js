@@ -82,6 +82,10 @@ const validationMessage = {
         ar: "يتكون من 6 ارقام otp لازم يكون ",
         en: "you should otp is 6 number",
     },
+    11: {
+        ar: "(male or female) لازم تختار ما بين",
+        en: "you should male or female",
+    },
 };
 function getValidationMessage({ lang, code }) {
     return lang === security_tokenTypeEnum_js_1.LangEnum.EN ? validationMessage[code].en : validationMessage[code].ar;
@@ -141,6 +145,12 @@ exports.generalValidationFields = {
         message: getValidationMessage({
             lang,
             code: 9,
+        }),
+    }),
+    gender: (lang) => z.enum(user_enum_js_1.genderEnum, {
+        message: getValidationMessage({
+            lang,
+            code: 11,
         }),
     }),
     otp: (lang) => z.string().regex(/^\d{6}$/, {

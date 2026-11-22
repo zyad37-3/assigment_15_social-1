@@ -1,23 +1,65 @@
 import mongoose, { HydratedDocument } from "mongoose";
-import { IPost } from "../../common/interface/post.interface";
+import { IPost, IReaction } from "../../common/interface/post.interface";
+import { PrivacyEnum, ReactionEnum } from "../../common/enum";
+/*
+    userId: mongoose.Types.ObjectId | IUser;
+    content: string;
+    attachment: string[];
+    mentions?: mongoose.Types.ObjectId[] | IUser[];
+    reaction: IReaction[];
+    privacy: PrivacyEnum;
+    sharedBy: mongoose.Types.ObjectId[] | IUser[];
+    allowShare:boolean;
+    createdAt?: Date;
+    updatedAt?: Date;
 
+*/
+
+const reactionSchema = new mongoose.Schema<IReaction>({
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+    reaction: {
+        type: Number,
+        enum: ReactionEnum,
+        default: ReactionEnum.LIKE
+
+    }
+})
 const postSchema = new mongoose.Schema<IPost>({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
         required: true
     },
-    attachment: {
-        type: [String],
-    },
+    mentions: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+    }],
+    sharedBy: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+    }],
+    allowShare: {type:Boolean,default:true},
+    attachment: [String],
     content: {
         type: String,
         minlength: 2,
         trim: true,
-        required: function (){
-            return this.attachment?.length > 0 ? false : true 
+        required: function () {
+            return this.attachment?.length > 0 ? false : true
         }
     },
+    privacy: {
+        type: Number,
+        enum: PrivacyEnum,
+        default: PrivacyEnum.PUBLIC
+    },
+    folderId:{type:Number,required:true},
+    reaction: [reactionSchema]
+
 }, {
     timestamps: true,
     strict: true,
@@ -31,10 +73,10 @@ export const PostModel = mongoose.models.Post || mongoose.model<IPost>("Post", p
 export type HPost = HydratedDocument<IPost>
 
 
-    // comments: {
-    //     type: [{
-    //         type: mongoose.Schema.Types.ObjectId,
-    //         ref: "Comment",
+// comments: {
+//     type: [{
+//         type: mongoose.Schema.Types.ObjectId,
+//         ref: "Comment",
 
-    //     }]
-    // },
+//     }]
+// },
