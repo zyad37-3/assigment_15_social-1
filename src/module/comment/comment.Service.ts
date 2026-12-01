@@ -2,14 +2,17 @@ import { BadRequestException, NotFoundException } from "../../common/expiation";
 import { commentRepository, PostRepository, UserRepository } from "../../common/repository";
 import { cashService, CashService, cloudService, CloudService } from "../../common/services";
 import { IFile } from "../../common/types";
+import { createOtp } from "../../common/utils";
 import { HPost, HUser } from "../../db/model";
-import { CreateDto, updateDto } from "./dto/post.dto";
+import { postService, PostService } from "../post";
+import { CreateDto, replyCommentDto, updateDto } from "./dto/post.dto";
 
 
 export class CommentService {
     private cloudService: CloudService
     private cashService: CashService
     private postRepository: PostRepository
+    private postService: PostService
     private userRepository: UserRepository
     private commentRepository: commentRepository
 
@@ -17,42 +20,78 @@ export class CommentService {
         this.cloudService = cloudService
         this.cashService = cashService
         this.postRepository = new PostRepository()
+        this.postService = postService
         this.userRepository = new UserRepository()
         this.commentRepository = new commentRepository()
     }
-    async createComment(data: CreateDto, files: IFile[], user: HUser) {
-        console.log({ data });
+    async createComment({ postId, content, mentions }: CreateDto, files: IFile[], user: HUser) {
 
-        const account = await this.postRepository.findOne({
-            filter: {
-                _id: data.postId,
 
-            }
-        })
-
-        if (!account) {
-            throw new BadRequestException("invalid post")
+        const post = await this.postService.getPost(postId, user)
+        const folderId = createOtp()
+        if (mentions?.length && (await this.userRepository.find({ filter: { _id: { $in: mentions } } })).length != mentions?.length) {
+            throw new NotFoundException("some of mention account not exist")
         }
         const attachments = await Promise.all(
-            (files ?? [])?.map(file =>
+            files.map(file =>
                 this.cloudService.uploadAsset({
                     file,
-                    path: `User/${user._id}`
+                    path: `Post/${post.folderId}/comments/${folderId}`
                 })
             )
         )
         const create = await this.commentRepository.create({
             data: {
-                content: data.content,
+                postId,
+                folderId,
+                content,
                 attachment: attachments,
                 userId: user._id,
-                postId: data.postId
+                mentions,
+
             }
         })
+        return create.toJSON()
+    }
+    async replyComment({ commentId, postId, content, mentions }: replyCommentDto, files: IFile[], user: HUser) {
+        const parentComment = await this.commentRepository.findOne({
+            filter: {
+                _id: commentId
+            },
+            options:{populate:[{path:'postId',match:{...this.postService.getPrivacy(user)}}]}
+        })
+        if (!parentComment?.postId) {
+            throw new NotFoundException("fail to find matching comment")
+        }
+        // const post = await this.postService.getPost(postId, user)
+        const folderId = createOtp()
+        if (mentions?.length && (await this.userRepository.find({ filter: { _id: { $in: mentions } } })).length != mentions?.length) {
+            throw new NotFoundException("some of mention account not exist")
+        }
+        const attachments = await Promise.all(
+            files.map(file =>
+                this.cloudService.uploadAsset({
+                    file,
+                    path: `Post/${postId.toString()}/comments/${parentComment.folderId}`
+                })
+            )
+        )
+        const create = await this.commentRepository.create({
+            data: {
+                postId,
+                folderId,
+                content,
+                attachment: attachments,
+                userId: user._id,
+                mentions,
+                commentId
 
-        return create
+            }
+        })
+        return create.toJSON()
     }
     async getPostAndComment(postId: string) {
+
         const postExist = await this.postRepository.findOne({
             filter: {
                 _id: postId

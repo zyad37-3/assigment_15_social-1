@@ -1,4 +1,6 @@
 import {z} from "zod";
-import { createPost, updatePost } from "../post.validation";
-export type CreateDto = z.infer<ReturnType<typeof createPost>>["body"]     
-export type updateDto = z.infer<ReturnType<typeof updatePost>>["body"]     
+import { createPost, list, react, updatePost } from "../post.validation";
+export type CreatePostDto = z.infer<ReturnType<typeof createPost>>["body"]     
+export type updatePostDto = z.infer<ReturnType<typeof updatePost>>    
+export type ListDto = z.infer<ReturnType<typeof list>>    
+export type ReactDto = z.infer<ReturnType<typeof react>>    

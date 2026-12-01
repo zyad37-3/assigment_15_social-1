@@ -111,7 +111,7 @@ export abstract class DataBaseRepository<TRawDocType> {
 
     }
     //FIND
-    async   find({
+    async find({
         filter,
         options,
     }: {
@@ -178,8 +178,8 @@ export abstract class DataBaseRepository<TRawDocType> {
         return { count, pages, currentPage: page, limit, docs }
     }
     //insertMany
-    async insertMany({data}:{data: AnyKeys<TRawDocType>[]}) {
-        return await this.model.insertMany( data )
+    async insertMany({ data }: { data: AnyKeys<TRawDocType>[] }) {
+        return await this.model.insertMany(data)
     }
     //update
     async updateOne({
@@ -215,7 +215,16 @@ export abstract class DataBaseRepository<TRawDocType> {
         update?: UpdateQuery<TRawDocType>,
         options?: QueryOptions<TRawDocType> | null
     }): Promise<HydratedDocument<TRawDocType> | null> {
-        return await this.model.findOneAndUpdate(filter, update, {
+        if (Array.isArray(update)) {
+            update.push({ $set: { __v: { $add: ["$__v",1] } } })
+            return await this.model.findOneAndUpdate(filter, update, {
+                returnDocument: "after",
+                ...options,
+                updatePipeline: true
+            })
+
+        }
+        return await this.model.findOneAndUpdate(filter, {...update,$inc:{"__v":1}}, {
             // متحدثه Document بيرجع
             returnDocument: "after",
             ...options

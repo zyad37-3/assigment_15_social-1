@@ -50,6 +50,16 @@ router.post("/", (0, middleware_1.authentication)(), (0, middleware_1.uploadMult
     const data = await comment_Service_1.commentService.createComment(req.validate.body, req.files, req.user);
     return { data };
 }));
+router.post("/reply", (0, middleware_1.authentication)(), (0, middleware_1.uploadMulterUpload)({
+    multerMetalware: (0, multer_1.localFileUpload)({ maxFileSize: 3, storageApproach: enum_1.StorageApproachEnum.MEMORY }).array("attachment"),
+    customPath: "users",
+    isRequired: false,
+    validation: multer_1.fileValidation.image
+}), (0, middleware_1.validation)(validator.replyComment), (0, middleware_1.responseFormatter)(async (req, res, next) => {
+    console.log({ body: req.validate.body });
+    const data = await comment_Service_1.commentService.replyComment(req.validate.body, req.files, req.user);
+    return { data };
+}));
 router.get("/getPosts/:postId", (0, middleware_1.authentication)(), (0, middleware_1.responseFormatter)(async (req, res, next) => {
     const data = await comment_Service_1.commentService.getPostAndComment(req.params.postId);
     return { data: data };

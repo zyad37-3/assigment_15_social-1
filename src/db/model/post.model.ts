@@ -15,7 +15,7 @@ import { PrivacyEnum, ReactionEnum } from "../../common/enum";
 
 */
 
-const reactionSchema = new mongoose.Schema<IReaction>({
+export const reactionSchema = new mongoose.Schema<IReaction>({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
@@ -29,6 +29,7 @@ const reactionSchema = new mongoose.Schema<IReaction>({
     }
 })
 const postSchema = new mongoose.Schema<IPost>({
+
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
@@ -68,7 +69,15 @@ const postSchema = new mongoose.Schema<IPost>({
     toJSON: { virtuals: true },
 
 })
-
+//الكود ده بيستخدم Virtual Populate في Mongoose، وده بيسمحلك تربط بين Post وComment من غير ما تخزّن الـ
+//Comments داخل مستند الـ Post نفسه.
+//populate :[{path:'comments'}]<=اعمله  post هااااام وهعمله لما اجيب ال 
+postSchema.virtual("comments",{
+    localField:"_id",
+    foreignField:"postId",
+    ref:"Comment",
+    justOne:true
+})
 export const PostModel = mongoose.models.Post || mongoose.model<IPost>("Post", postSchema)
 export type HPost = HydratedDocument<IPost>
 

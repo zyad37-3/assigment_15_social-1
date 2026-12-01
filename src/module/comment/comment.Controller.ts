@@ -26,6 +26,21 @@ router.post("/",
         return {data}
     })
 )
+router.post("/reply",
+    authentication(),
+    uploadMulterUpload({
+        multerMetalware: localFileUpload({ maxFileSize: 3, storageApproach: StorageApproachEnum.MEMORY }).array("attachment"),
+        customPath: "users",
+        isRequired: false,
+        validation: fileValidation.image
+    }),
+    validation(validator.replyComment),
+    responseFormatter(async (req: Request, res: Response, next: NextFunction):Promise<IResponse<IComment>> => {
+        console.log({ body :req.validate.body });
+         const data = await commentService.replyComment(req.validate.body, req.files as IFile[], req.user)
+        return {data}
+    })
+)
 router.get("/getPosts/:postId",
     authentication(),
     responseFormatter(async (req: Request, res: Response, next: NextFunction) => {

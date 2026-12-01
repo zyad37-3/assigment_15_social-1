@@ -7,6 +7,7 @@ const services_1 = require("../../common/services");
 const utils_1 = require("../../common/utils");
 const notification_repository_1 = require("../../common/repository/notification.repository");
 const notificationTargetEnum_1 = require("../../common/enum/notificationTargetEnum");
+const enum_1 = require("../../common/enum");
 class PostService {
     cloudService;
     cashService;
@@ -21,6 +22,27 @@ class PostService {
         this.postRepository = new repository_1.PostRepository();
         this.userRepository = new repository_1.UserRepository();
         this.notificationRepository = new notification_repository_1.NotificationRepository();
+    }
+    getPrivacy(user) {
+        return {
+            $or: [
+                { privacy: enum_1.PrivacyEnum.PUBLIC },
+                { privacy: enum_1.PrivacyEnum.ONLY_MY, userId: user._id },
+                { privacy: enum_1.PrivacyEnum.PUBLIC, $in: { userId: user.id, ...user.friends } },
+            ]
+        };
+    }
+    async getPost(postId, user) {
+        const account = await this.postRepository.findOne({
+            filter: {
+                _id: postId,
+                ...this.getPrivacy(user)
+            }
+        });
+        if (!account) {
+            throw new expiation_1.NotFoundException("invalid post");
+        }
+        return account;
     }
     async createPost({ content, allowShare, mentions, privacy }, files, user) {
         const folderId = (0, utils_1.createOtp)();
@@ -67,16 +89,24 @@ class PostService {
         }
         return create;
     }
-    async getAllPost(user) {
-        const postExist = await this.postRepository.find({
+    async getAllPost(user, { limit, page, search }) {
+        return await this.postRepository.pagination({
             filter: {
-                userId: user._id
-            }
+                ...this.getPrivacy(user)
+            },
+            options: {
+                populate: [{
+                        path: "comments",
+                        match: { commentId: { $exists: false } },
+                        populate: [{
+                                path: "replies",
+                                populate: [{ path: "replies" }]
+                            }]
+                    }]
+            },
+            limit,
+            page,
         });
-        if (postExist.length == 0) {
-            throw new expiation_1.BadRequestException("not found posts");
-        }
-        return postExist;
     }
     async getPostById(postId, user) {
         const postExist = await this.postRepository.findOne({
@@ -102,38 +132,174 @@ class PostService {
         }
         return postExist;
     }
-    async updatePost(postId, { content }, files, user) {
-        const postExist = await this.postRepository.findOne({
+    async updatePost({ postId }, { content, removeAttachment = [], removeMentions = [], allowShare, mentions = [], privacy }, files, user) {
+        console.log(postId);
+        const folderId = (0, utils_1.createOtp)();
+        if (mentions?.length && ((await this.userRepository.find({ filter: { _id: { $in: mentions } } })).length != mentions.length)) {
+            throw new expiation_1.NotFoundException("some mentions account not exist");
+        }
+        const post = await this.postRepository.findOne({
             filter: {
                 _id: postId,
                 userId: user._id
             }
         });
-        if (!postExist) {
+        if (!post) {
             throw new expiation_1.BadRequestException("invalid post");
         }
-        const newAttachments = await Promise.all((files ?? []).map(file => this.cloudService.uploadAsset({
-            file,
-            path: `User/${user._id}`
-        })));
-        const attachments = [
-            ...(postExist.attachment ?? []),
-            ...newAttachments
-        ];
+        removeAttachment = removeAttachment?.filter((ele) => post.attachment.includes(ele));
+        const postAttachmentLength = post.attachment.length + files.length - removeAttachment.length;
+        if (postAttachmentLength > 3) {
+            throw new expiation_1.BadRequestException("post cannot hold more than 3 files");
+        }
+        const postContent = content ?? post?.content;
+        if (!postContent?.length && postAttachmentLength < 1) {
+            throw new expiation_1.BadRequestException("post cannot be empty");
+        }
+        let newAttachment = [];
+        if (files.length) {
+            newAttachment = await this.cloudService.uploadAssets({ files, path: `Post/${folderId}` });
+        }
         const updatedPost = await this.postRepository.findOneAndUpdate({
             filter: {
                 _id: postId,
-                userId: user._id
+                userId: user._id,
+                $expr: {
+                    $lte: [{
+                            $size: {
+                                $setUnion: [
+                                    {
+                                        $setDifference: [
+                                            "$attachment",
+                                            removeAttachment
+                                        ]
+                                    },
+                                    newAttachment
+                                ]
+                            }
+                        }, 3
+                    ]
+                }
             },
-            update: {
-                ...(content !== undefined && { content }),
-                attachment: attachments
-            },
-            options: {
-                new: true
-            }
+            update: [
+                {
+                    $set: {
+                        content: postContent,
+                        allowShare: allowShare ?? post.allowShare,
+                        privacy: privacy ?? post.privacy,
+                        mentions: {
+                            $setUnion: [
+                                {
+                                    $setDifference: [
+                                        "$mentions",
+                                        removeMentions.map((ele) => (0, utils_1.toObjectId)(ele))
+                                    ]
+                                },
+                                mentions.map((ele) => (0, utils_1.toObjectId)(ele))
+                            ]
+                        },
+                        attachment: {
+                            $setUnion: [
+                                {
+                                    $setDifference: [
+                                        "$attachment",
+                                        removeAttachment
+                                    ]
+                                },
+                                newAttachment
+                            ]
+                        },
+                    }
+                }
+            ]
         });
+        if (!updatedPost) {
+            if (newAttachment?.length) {
+                await this.cloudService.deleteAssets({ Keys: newAttachment });
+            }
+            throw new expiation_1.NotFoundException("invalid post");
+        }
+        if (removeAttachment?.length) {
+            await this.cloudService.deleteAssets({ Keys: removeAttachment });
+        }
         return updatedPost;
+    }
+    async react({ postId }, { reaction }, user) {
+        const post = await this.postRepository.findOneAndUpdate({
+            filter: {
+                _id: postId,
+                ...this.getPrivacy(user)
+            },
+            update: [
+                {
+                    $set: {
+                        reaction: {
+                            $let: {
+                                vars: {
+                                    userReaction: {
+                                        $filter: {
+                                            input: '$reaction',
+                                            as: "item",
+                                            cond: { $eq: ['$$item.userId', user._id] }
+                                        }
+                                    }
+                                },
+                                in: {
+                                    $cond: [
+                                        { $gt: [{ $size: '$$userReaction' }, 0] },
+                                        {
+                                            $cond: [
+                                                { $eq: [{ $first: '$$userReaction.reaction' }, reaction] },
+                                                {
+                                                    $filter: {
+                                                        input: '$reaction',
+                                                        as: 'item',
+                                                        cond: { $ne: ['$$item.userId', user._id] }
+                                                    }
+                                                },
+                                                {
+                                                    $map: {
+                                                        input: '$reaction',
+                                                        as: "item",
+                                                        in: {
+                                                            $cond: [
+                                                                { $eq: ['$$item.userId', user._id] },
+                                                                {
+                                                                    $mergeObjects: [
+                                                                        '$$item',
+                                                                        {
+                                                                            reaction,
+                                                                            updatedAt: '$$NOW'
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                '$$item'
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            $concatArrays: [
+                                                '$reaction',
+                                                [{
+                                                        userId: user._id,
+                                                        reaction,
+                                                        createdAt: "$$NOW",
+                                                        updatedAt: "$$NOW"
+                                                    }]
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        });
+        return post;
     }
 }
 exports.PostService = PostService;

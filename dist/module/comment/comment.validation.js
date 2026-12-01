@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateComment = exports.createComment = void 0;
+exports.updateComment = exports.replyComment = exports.createComment = void 0;
 const z = __importStar(require("zod"));
 const validation_js_1 = require("../../common/utils/validation.js");
 const createComment = (lang) => {
@@ -41,6 +41,7 @@ const createComment = (lang) => {
         body: z.strictObject({
             content: z.string().trim().min(2).max(50000).optional(),
             postId: validation_js_1.generalValidationFields.id(lang),
+            mentions: z.array(validation_js_1.generalValidationFields.id(lang)).min(1).max(5).optional(),
         }),
         files: z.array(validation_js_1.generalValidationFields.file(lang)).max(5).optional()
     }).superRefine((data, ctx) => {
@@ -54,6 +55,26 @@ const createComment = (lang) => {
     });
 };
 exports.createComment = createComment;
+const replyComment = (lang) => {
+    return z.object({
+        body: z.strictObject({
+            commentId: validation_js_1.generalValidationFields.id(lang),
+            content: z.string().trim().min(2).max(50000).optional(),
+            postId: validation_js_1.generalValidationFields.id(lang),
+            mentions: z.array(validation_js_1.generalValidationFields.id(lang)).min(1).max(5).optional(),
+        }),
+        files: z.array(validation_js_1.generalValidationFields.file(lang)).max(5).optional()
+    }).superRefine((data, ctx) => {
+        if (!data.body.content && !data.files?.length) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['body', 'content'],
+                message: 'missing message content'
+            });
+        }
+    });
+};
+exports.replyComment = replyComment;
 const updateComment = (lang) => {
     return z.object({
         body: z.strictObject({

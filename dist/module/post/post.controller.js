@@ -47,12 +47,10 @@ router.post("/", (0, middleware_1.authentication)(), (0, middleware_1.uploadMult
     validation: multer_1.fileValidation.image
 }), (0, middleware_1.validation)(validator.createPost), (0, middleware_1.responseFormatter)(async (req, res, next) => {
     const data = await post_Service_1.postService.createPost(req.validate.body, req.files, req.user);
-    console.log({ data });
     return { data: data };
 }));
-router.get("/getPosts", (0, middleware_1.authentication)(), (0, middleware_1.responseFormatter)(async (req, res, next) => {
-    const data = await post_Service_1.postService.getAllPost(req.user);
-    console.log({ data });
+router.get("/getPosts", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validator.list), (0, middleware_1.responseFormatter)(async (req, res, next) => {
+    const data = await post_Service_1.postService.getAllPost(req.user, req.validate.query);
     return { data: data };
 }));
 router.get("/:postId", (0, middleware_1.authentication)(), (0, middleware_1.responseFormatter)(async (req, res, next) => {
@@ -69,8 +67,11 @@ router.patch("/:postId", (0, middleware_1.authentication)(), (0, middleware_1.up
     isRequired: false,
     validation: multer_1.fileValidation.image
 }), (0, middleware_1.validation)(validator.updatePost), (0, middleware_1.responseFormatter)(async (req, res, next) => {
-    const data = await post_Service_1.postService.updatePost(req.params.postId, req.validate.body, req.files, req.user);
-    console.log({ data });
+    const data = await post_Service_1.postService.updatePost(req.params, req.validate.body, req.files, req.user);
     return { data };
+}));
+router.patch("/:postId/react", (0, middleware_1.authentication)(), (0, middleware_1.validation)(validator.react), (0, middleware_1.responseFormatter)(async (req, res, next) => {
+    const data = await post_Service_1.postService.react(req.validate.params, req.validate.body, req.user);
+    return { data: data };
 }));
 exports.default = router;

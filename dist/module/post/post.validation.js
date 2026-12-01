@@ -33,17 +33,44 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updatePost = exports.createPost = void 0;
+exports.updatePost = exports.createPost = exports.list = exports.react = void 0;
 const z = __importStar(require("zod"));
 const enum_1 = require("../../common/enum");
 const validation_js_1 = require("../../common/utils/validation.js");
+const react = (lang) => {
+    return z.object({
+        params: z.strictObject({
+            postId: validation_js_1.generalValidationFields.id(lang)
+        }),
+        body: z.strictObject({
+            reaction: z.enum(enum_1.ReactionEnum).default(enum_1.ReactionEnum.LIKE)
+        }),
+        files: z.array(validation_js_1.generalValidationFields.file(lang)).max(5).optional()
+    });
+};
+exports.react = react;
+const list = (lang) => {
+    return z.object({
+        query: z.strictObject({
+            page: z.coerce.number().min(1),
+            limit: z.coerce.number().min(1),
+            search: z.string().optional(),
+        }),
+        files: z.array(validation_js_1.generalValidationFields.file(lang)).max(5).optional()
+    });
+};
+exports.list = list;
 const createPost = (lang) => {
     return z.object({
         body: z.strictObject({
             content: z.string().trim().min(2).max(50000).optional(),
             mentions: z.array(validation_js_1.generalValidationFields.id(lang)).min(1).max(5).optional(),
-            allowShare: z.coerce.boolean().default(true),
-            privacy: z.coerce.number().default(enum_1.PrivacyEnum.PUBLIC)
+            allowShare: z.stringbool({ truthy: ['true'], falsy: ['false'] }).default(true),
+            privacy: z.coerce.number().pipe(z.union([
+                z.literal(enum_1.PrivacyEnum.FRIENDS),
+                z.literal(enum_1.PrivacyEnum.ONLY_MY),
+                z.literal(enum_1.PrivacyEnum.PUBLIC),
+            ])).default(enum_1.PrivacyEnum.PUBLIC)
         }),
         files: z.array(validation_js_1.generalValidationFields.file(lang)).max(5).optional()
     }).superRefine((data, ctx) => {
@@ -57,22 +84,37 @@ const createPost = (lang) => {
         if (data.body.mentions?.length) {
             data.body.mentions = [...new Set(data.body.mentions)];
         }
-        if (!Object.values(enum_1.PrivacyEnum).includes(data.body.privacy)) {
-            ctx.addIssue({
-                code: 'custom',
-                path: ["privacy"],
-                message: "invalid privacy"
-            });
-        }
     });
 };
 exports.createPost = createPost;
 const updatePost = (lang) => {
     return z.object({
+        params: z.strictObject({
+            postId: validation_js_1.generalValidationFields.id(lang)
+        }),
         body: z.strictObject({
             content: z.string().trim().min(2).max(50000).optional(),
+            removeAttachment: z.array(z.string()).min(1).optional(),
+            mentions: z.array(validation_js_1.generalValidationFields.id(lang)).min(1).max(5).optional(),
+            removeMentions: z.array(validation_js_1.generalValidationFields.id(lang)).min(1).optional(),
+            allowShare: z.stringbool({ truthy: ['true'], falsy: ['false'] }).optional(),
+            privacy: z.coerce.number().pipe(z.union([
+                z.literal(enum_1.PrivacyEnum.FRIENDS),
+                z.literal(enum_1.PrivacyEnum.ONLY_MY),
+                z.literal(enum_1.PrivacyEnum.PUBLIC),
+            ])).default(enum_1.PrivacyEnum.PUBLIC)
         }),
         files: z.array(validation_js_1.generalValidationFields.file(lang)).max(5).optional()
+    }).superRefine((data, ctx) => {
+        if (data.body.mentions?.length) {
+            data.body.mentions = [...new Set(data.body.mentions)];
+        }
+        if (data.body.removeMentions?.length) {
+            data.body.removeMentions = [...new Set(data.body.removeMentions)];
+        }
+        if (data.body.removeAttachment?.length) {
+            data.body.removeAttachment = [...new Set(data.body.removeAttachment)];
+        }
     });
 };
 exports.updatePost = updatePost;

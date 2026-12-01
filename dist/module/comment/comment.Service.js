@@ -4,42 +4,75 @@ exports.commentService = exports.CommentService = void 0;
 const expiation_1 = require("../../common/expiation");
 const repository_1 = require("../../common/repository");
 const services_1 = require("../../common/services");
+const utils_1 = require("../../common/utils");
+const post_1 = require("../post");
 class CommentService {
     cloudService;
     cashService;
     postRepository;
+    postService;
     userRepository;
     commentRepository;
     constructor() {
         this.cloudService = services_1.cloudService;
         this.cashService = services_1.cashService;
         this.postRepository = new repository_1.PostRepository();
+        this.postService = post_1.postService;
         this.userRepository = new repository_1.UserRepository();
         this.commentRepository = new repository_1.commentRepository();
     }
-    async createComment(data, files, user) {
-        console.log({ data });
-        const account = await this.postRepository.findOne({
-            filter: {
-                _id: data.postId,
-            }
-        });
-        if (!account) {
-            throw new expiation_1.BadRequestException("invalid post");
+    async createComment({ postId, content, mentions }, files, user) {
+        const post = await this.postService.getPost(postId, user);
+        const folderId = (0, utils_1.createOtp)();
+        if (mentions?.length && (await this.userRepository.find({ filter: { _id: { $in: mentions } } })).length != mentions?.length) {
+            throw new expiation_1.NotFoundException("some of mention account not exist");
         }
-        const attachments = await Promise.all((files ?? [])?.map(file => this.cloudService.uploadAsset({
+        const attachments = await Promise.all(files.map(file => this.cloudService.uploadAsset({
             file,
-            path: `User/${user._id}`
+            path: `Post/${post.folderId}/comments/${folderId}`
         })));
         const create = await this.commentRepository.create({
             data: {
-                content: data.content,
+                postId,
+                folderId,
+                content,
                 attachment: attachments,
                 userId: user._id,
-                postId: data.postId
+                mentions,
             }
         });
-        return create;
+        return create.toJSON();
+    }
+    async replyComment({ commentId, postId, content, mentions }, files, user) {
+        const parentComment = await this.commentRepository.findOne({
+            filter: {
+                _id: commentId
+            },
+            options: { populate: [{ path: 'postId', match: { ...this.postService.getPrivacy(user) } }] }
+        });
+        if (!parentComment?.postId) {
+            throw new expiation_1.NotFoundException("fail to find matching comment");
+        }
+        const folderId = (0, utils_1.createOtp)();
+        if (mentions?.length && (await this.userRepository.find({ filter: { _id: { $in: mentions } } })).length != mentions?.length) {
+            throw new expiation_1.NotFoundException("some of mention account not exist");
+        }
+        const attachments = await Promise.all(files.map(file => this.cloudService.uploadAsset({
+            file,
+            path: `Post/${postId.toString()}/comments/${parentComment.folderId}`
+        })));
+        const create = await this.commentRepository.create({
+            data: {
+                postId,
+                folderId,
+                content,
+                attachment: attachments,
+                userId: user._id,
+                mentions,
+                commentId
+            }
+        });
+        return create.toJSON();
     }
     async getPostAndComment(postId) {
         const postExist = await this.postRepository.findOne({
