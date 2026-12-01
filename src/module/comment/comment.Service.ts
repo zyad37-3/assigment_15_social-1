@@ -58,7 +58,7 @@ export class CommentService {
             filter: {
                 _id: commentId
             },
-            options:{populate:[{path:'postId',match:{...this.postService.getPrivacy(user)}}]}
+            options: { populate: [{ path: 'postId', match: { ...this.postService.getPrivacy(user) } }] }
         })
         if (!parentComment?.postId) {
             throw new NotFoundException("fail to find matching comment")
@@ -120,13 +120,27 @@ export class CommentService {
 
             }
         })
-
         if (!commentExist) {
             throw new BadRequestException("comment not found")
         }
         return commentExist
     }
+    async deleteReplies(commentId: string) {
+        const replies = await this.commentRepository.find({
+            filter: { commentId }
+        });
+
+        for (const reply of replies) {
+            await this.deleteReplies(reply._id.toString());
+        }
+
+        await this.commentRepository.deleteMany({
+            filter: { commentId }
+        });
+    }
     async deleteComment(commentId: string, user: HUser) {
+
+
         const commentExist = await this.commentRepository.findOne({
             filter: { _id: commentId }
         })
@@ -148,6 +162,7 @@ export class CommentService {
         if (!isCommentOwner && !postExist) {
             throw new BadRequestException("not authorized to delete this comment")
         }
+        await this.deleteReplies(commentId);
         const deleteComment = await this.commentRepository.deleteOne({
             filter: {
                 _id: commentId,
