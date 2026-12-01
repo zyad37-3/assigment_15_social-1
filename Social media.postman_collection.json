@@ -547,12 +547,14 @@
                 {
                   "key": "mentions[0]",
                   "value": "6afb0cb12b259fb82358b8ce",
-                  "type": "text"
+                  "type": "text",
+                  "disabled": true
                 },
                 {
                   "key": "mentions[1]",
                   "value": "6afb0cb92b259fb82358b8c8",
-                  "type": "text"
+                  "type": "text",
+                  "disabled": true
                 }
               ]
             },
@@ -590,13 +592,23 @@
               ]
             },
             "url": {
-              "raw": "{{BASE_URL}}/post/getPosts",
+              "raw": "{{BASE_URL}}/post/getPosts?limit=50&page=1",
               "host": [
                 "{{BASE_URL}}"
               ],
               "path": [
                 "post",
                 "getPosts"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
               ]
             }
           },
@@ -668,8 +680,32 @@
                 },
                 {
                   "key": "content",
-                  "value": "hslkdjflaskjdlfjksjdjslkdjflkjsaldfkj;laskdjf;lakjsdf;lakjdsf;",
+                  "value": "hillo herssssssssssss",
                   "type": "text"
+                },
+                {
+                  "key": "allowShare",
+                  "value": "true",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "privacy",
+                  "value": "0",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "removeAttachment",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
                 }
               ]
             },
@@ -681,6 +717,39 @@
               "path": [
                 "post",
                 "{{postId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "react emoji",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"reaction\":2\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/post/6b0b3a93885a7a99eeba67a2/react",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "post",
+                "6b0b3a93885a7a99eeba67a2",
+                "react"
               ]
             }
           },
@@ -707,10 +776,7 @@
                 {
                   "key": "attachment",
                   "type": "file",
-                  "src": [
-                    "/C:/Users/xps/Downloads/image.png",
-                    "/C:/Users/xps/Downloads/image.png"
-                  ],
+                  "src": [],
                   "disabled": true
                 },
                 {
@@ -720,8 +786,14 @@
                 },
                 {
                   "key": "postId",
-                  "value": "6af4f24008a8da897f49063d",
+                  "value": "6b0b3a93885a7a99eeba67a2",
                   "type": "text"
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
                 }
               ]
             },
@@ -847,6 +919,64 @@
               "path": [
                 "comment",
                 "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reply comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "authorization",
+                "value": "{{BEARER_ACCESS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachment",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/xps/Downloads/image.png",
+                    "/C:/Users/xps/Downloads/image.png"
+                  ],
+                  "disabled": true
+                },
+                {
+                  "key": "content",
+                  "value": "commentId one",
+                  "type": "text"
+                },
+                {
+                  "key": "postId",
+                  "value": "6af4f24008a8da897f49063d",
+                  "type": "text"
+                },
+                {
+                  "key": "commentId",
+                  "value": "6b0cbcdd65005066ba2ab9e8",
+                  "type": "text"
+                },
+                {
+                  "key": "mentions[0]",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/comment/reply",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "comment",
+                "reply"
               ]
             }
           },
