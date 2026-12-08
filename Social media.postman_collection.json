@@ -8,136 +8,6 @@
   },
   "item": [
     {
-      "name": "authentication",
-      "item": [
-        {
-          "name": "auth/sighup",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"userName\":\"zyad ahmed\",\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"password\":\"12345\",\r\n    \"phone\":\"+201012345678\",\r\n    \r\n    \"confirmpassword\":\"12345\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/auth/sighup",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "auth",
-                "sighup"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "confirm_Email",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"otp\":\"348030\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/auth/confirm_Email",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "auth",
-                "confirm_Email"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "resend_Confirm_Email",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/auth/resend_Confirm_Email",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "auth",
-                "resend_Confirm_Email"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "login",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "let response = pm.response.json()\r\npm.environment.set(\"BEARER_ACCESS_TOKEN\", response.data.access_token)\r\npm.environment.set(\"BEARER_REFRESH_TOKEN\", response.data.refresh_token)\r\nconsole.log(\"token save to environment variable:access_token & refresh_token\")\r\n"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "x-forwarded-for",
-                "value": "41.45.210.10",
-                "description": "EG"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"password\":\"12345\",\r\n    \"FCM\":\"f11ObSaadwQ-blqsgSxzt0:APA91bEq5Tr_TohDd0tJVUWr3foL9XxqlLd9c2u-IAwgHMFevaBJoRR1vy29sWY_1u60qNnlw12011o_k-sU01ItAyTeOtTwLg37a3OCLRb2iH8VgKlx9IU\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/auth/login",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
       "name": "user",
       "item": [
         {
@@ -1062,6 +932,144 @@
               "path": [
                 "notification",
                 "6b02fba7fbb51e2a2ee7e483"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "graphql",
+      "item": []
+    },
+    {
+      "name": "authentication",
+      "item": [
+        {
+          "name": "auth/sighup",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"userName\":\"zyad ahmed\",\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"password\":\"12345\",\r\n    \"phone\":\"+201012345678\",\r\n    \r\n    \"confirmpassword\":\"12345\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/sighup",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "sighup"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "confirm_Email",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"otp\":\"348030\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/confirm_Email",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "confirm_Email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "resend_Confirm_Email",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/resend_Confirm_Email",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "resend_Confirm_Email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let response = pm.response.json()",
+                  "pm.environment.set(\"BEARER_ACCESS_TOKEN\", response.data.access_token)",
+                  "pm.environment.set(\"BEARER_REFRESH_TOKEN\", response.data.refresh_token)",
+                  "console.log(\"token save to environment variable:access_token & refresh_token\")",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-forwarded-for",
+                "value": "41.45.210.10",
+                "description": "EG"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":\"zyad.7moda27@gmail.com\",\r\n    \"password\":\"12345\"\r\n    // \"FCM\":\"f11ObSaadwQ-blqsgSxzt0:APA91bEq5Tr_TohDd0tJVUWr3foL9XxqlLd9c2u-IAwgHMFevaBJoRR1vy29sWY_1u60qNnlw12011o_k-sU01ItAyTeOtTwLg37a3OCLRb2iH8VgKlx9IU\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/auth/login",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "auth",
+                "login"
               ]
             }
           },
