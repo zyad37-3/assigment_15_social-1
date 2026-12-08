@@ -8,6 +8,20 @@ const utils_1 = require("../../common/utils");
 const notification_repository_1 = require("../../common/repository/notification.repository");
 const notificationTargetEnum_1 = require("../../common/enum/notificationTargetEnum");
 const enum_1 = require("../../common/enum");
+const postPopulate = [{
+        path: "comments",
+        match: { commentId: { $exists: false } },
+        populate: [{
+                path: "replies",
+                populate: [{ path: "replies" }]
+            }]
+    }];
+const populatePost = [
+    { path: "userId", populate: [{ path: "friends" }] },
+    { path: "mentions" },
+    { path: "sharedBy" },
+    { path: "reaction.userId" },
+];
 class PostService {
     cloudService;
     cashService;
@@ -37,6 +51,9 @@ class PostService {
             filter: {
                 _id: postId,
                 ...this.getPrivacy(user)
+            },
+            options: {
+                populate: populatePost
             }
         });
         if (!account) {
@@ -95,14 +112,7 @@ class PostService {
                 ...this.getPrivacy(user)
             },
             options: {
-                populate: [{
-                        path: "comments",
-                        match: { commentId: { $exists: false } },
-                        populate: [{
-                                path: "replies",
-                                populate: [{ path: "replies" }]
-                            }]
-                    }]
+                populate: postPopulate
             },
             limit,
             page,
@@ -228,7 +238,7 @@ class PostService {
         const post = await this.postRepository.findOneAndUpdate({
             filter: {
                 _id: postId,
-                ...this.getPrivacy(user)
+                ...this.getPrivacy(user),
             },
             update: [
                 {
@@ -297,7 +307,10 @@ class PostService {
                         }
                     }
                 }
-            ]
+            ],
+            options: {
+                populate: populatePost
+            }
         });
         return post;
     }

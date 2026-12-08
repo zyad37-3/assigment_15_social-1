@@ -86,6 +86,12 @@ class CommentService {
         const comments = await this.commentRepository.find({
             filter: {
                 postId: postId
+            },
+            options: {
+                populate: [
+                    { path: "userId" },
+                    { path: "postId" },
+                ]
             }
         });
         return {

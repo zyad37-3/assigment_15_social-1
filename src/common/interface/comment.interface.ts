@@ -6,8 +6,8 @@ import { IUser } from "./user.interface";
 export interface IComment {
 
     folderId: number
-    postId: mongoose.Types.ObjectId | IUser;
-    userId: mongoose.Types.ObjectId | IPost;
+    postId: mongoose.Types.ObjectId | IPost;
+    userId: mongoose.Types.ObjectId | IUser;
     commentId?: mongoose.Types.ObjectId | IComment;
     attachment: string[];
     content?: string;

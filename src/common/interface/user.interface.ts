@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { genderEnum, roleEnum } from "../enum"
+import { AccountStatusEnum, genderEnum, roleEnum } from "../enum"
 
 export interface IUser {
     firstName: string;
@@ -18,7 +18,7 @@ export interface IUser {
     createdAt?: Date;
     updatedAt?: Date;
     changeStatusAt?: Date;
-    status: number;
+    status: AccountStatusEnum;
     friends: mongoose.Types.ObjectId[] | IUser[]
 
 }

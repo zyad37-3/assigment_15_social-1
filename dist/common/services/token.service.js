@@ -61,6 +61,9 @@ class TokenService {
         return tokenType == enum_1.TokenTypeEnum.ACCESS ? signature.accessSignature : signature.refreshSignature;
     }
     async decodedToken({ authorization = "", tokenType = enum_1.TokenTypeEnum.ACCESS }) {
+        if (authorization.split(" ")[0] == "Bearer") {
+            authorization = authorization.split(" ")[1];
+        }
         const decoded = jsonwebtoken_1.default.decode(authorization);
         if (!decoded?.aud?.length) {
             throw new expiation_1.BadRequestException('missing token payload');

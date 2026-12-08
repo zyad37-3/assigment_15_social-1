@@ -68,5 +68,10 @@ export const updateComment = (lang: LangEnum) => {
     })
 }
 
+export const getComment = (lang: LangEnum) => {
+    return z.strictObject({
+        postId: generalValidationFields.id(lang)
+    })
+}
 
 

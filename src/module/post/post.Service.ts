@@ -12,7 +12,21 @@ import { IPaginate } from './../../common/interface/paginate.interface';
 import { PrivacyEnum } from "../../common/enum";
 import { populate } from "dotenv";
 
+const postPopulate = [{
+    path: "comments",
+    match: { commentId: { $exists: false } },
+    populate: [{
+        path: "replies"
+        , populate: [{ path: "replies" }]
+    }]
+}]
+const populatePost = [
+    { path: "userId", populate: [{ path: "friends" }] },
+    { path: "mentions" },
+    { path: "sharedBy" },
+    { path: "reaction.userId" },
 
+]
 export class PostService {
     private cloudService: CloudService
     private cashService: CashService
@@ -45,7 +59,9 @@ export class PostService {
             filter: {
                 _id: postId,
                 ...this.getPrivacy(user)
-
+            },
+            options: {
+                populate: populatePost
             }
         })
 
@@ -112,14 +128,7 @@ export class PostService {
                 ...this.getPrivacy(user)
             },
             options: {
-                populate: [{
-                    path: "comments",
-                    match:{commentId:{$exists:false}},
-                    populate: [{
-                        path: "replies"
-                        , populate: [{ path: "replies" }]
-                    }]
-                }]
+                populate: postPopulate
             },
             limit,
             page,
@@ -277,7 +286,8 @@ export class PostService {
         const post = await this.postRepository.findOneAndUpdate({
             filter: {
                 _id: postId,
-                ...this.getPrivacy(user)
+                ...this.getPrivacy(user),
+
             },
             update: [
                 {
@@ -353,7 +363,10 @@ export class PostService {
                         }
                     }
                 }
-            ]
+            ],
+            options: {
+                populate: populatePost
+            }
         })
 
         return post

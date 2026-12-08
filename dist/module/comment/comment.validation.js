@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateComment = exports.replyComment = exports.createComment = void 0;
+exports.getComment = exports.updateComment = exports.replyComment = exports.createComment = void 0;
 const z = __importStar(require("zod"));
 const validation_js_1 = require("../../common/utils/validation.js");
 const createComment = (lang) => {
@@ -92,3 +92,9 @@ const updateComment = (lang) => {
     });
 };
 exports.updateComment = updateComment;
+const getComment = (lang) => {
+    return z.strictObject({
+        postId: validation_js_1.generalValidationFields.id(lang)
+    });
+};
+exports.getComment = getComment;

@@ -15,6 +15,18 @@ export const react = (lang: LangEnum) => {
             generalValidationFields.file(lang)).max(5).optional()
     })
 }
+export const reactGQL = (lang: LangEnum) => {
+    return z.strictObject({
+        postId: generalValidationFields.id(lang),
+        reaction: z.enum(ReactionEnum).default(ReactionEnum.LIKE),
+
+    })
+}
+export const getPost = (lang: LangEnum) => {
+    return z.strictObject({
+        postId: generalValidationFields.id(lang)
+    })
+}
 export const list = (lang: LangEnum) => {
     return z.object({
         query: z.strictObject({

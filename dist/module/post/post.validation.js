@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updatePost = exports.createPost = exports.list = exports.react = void 0;
+exports.updatePost = exports.createPost = exports.list = exports.getPost = exports.reactGQL = exports.react = void 0;
 const z = __importStar(require("zod"));
 const enum_1 = require("../../common/enum");
 const validation_js_1 = require("../../common/utils/validation.js");
@@ -49,6 +49,19 @@ const react = (lang) => {
     });
 };
 exports.react = react;
+const reactGQL = (lang) => {
+    return z.strictObject({
+        postId: validation_js_1.generalValidationFields.id(lang),
+        reaction: z.enum(enum_1.ReactionEnum).default(enum_1.ReactionEnum.LIKE),
+    });
+};
+exports.reactGQL = reactGQL;
+const getPost = (lang) => {
+    return z.strictObject({
+        postId: validation_js_1.generalValidationFields.id(lang)
+    });
+};
+exports.getPost = getPost;
 const list = (lang) => {
     return z.object({
         query: z.strictObject({

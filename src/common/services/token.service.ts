@@ -26,7 +26,7 @@ export class TokenService {
 
 
 
-    async createRevokeToken  ({ payload }:{ payload:JwtPayloadType })  {
+    async createRevokeToken({ payload }: { payload: JwtPayloadType }) {
 
 
         //الوقت المستغرق
@@ -36,7 +36,7 @@ export class TokenService {
         //token وقت نفاذ 
         const ttl = Math.ceil(refersExpires - consumedTime)
 
-        await this.cashService.set({ key:await this.userRevokeTokenKey({ userId: payload.sub, jti: payload.jti }), value: payload.jti, ttl })
+        await this.cashService.set({ key: await this.userRevokeTokenKey({ userId: payload.sub, jti: payload.jti }), value: payload.jti, ttl })
         return;
 
     }
@@ -111,7 +111,10 @@ export class TokenService {
         authorization: string,
         tokenType?: TokenTypeEnum
 
-    }):Promise<{user:HUser,payload:JwtPayloadType}> {
+    }): Promise<{ user: HUser, payload: JwtPayloadType }> {
+        if (authorization.split(" ")[0] == "Bearer") {
+            authorization = authorization.split(" ")[1] as string;
+        }
         const decoded = jwt.decode(authorization) as JwtPayloadType
 
         if (!decoded?.aud?.length) {
@@ -123,7 +126,7 @@ export class TokenService {
         if (!payload?.sub) {
             throw new BadRequestException('missing token payload')
         }
-        if (await this.cashService.exist({ key:await this.userRevokeTokenKey({ userId: payload.sub, jti: payload.jti }) })) {
+        if (await this.cashService.exist({ key: await this.userRevokeTokenKey({ userId: payload.sub, jti: payload.jti }) })) {
             throw new UnauthorizedException("expired token credentials")
         }
         const user = await this.userRepository.findById({ id: toObjectId(payload.sub) })
@@ -142,15 +145,15 @@ export class TokenService {
     }
 
 
-    async createLoginCredentials ({
+    async createLoginCredentials({
         issuer,
         user,
-        option 
-    }:{
-       issuer:string,
-        user:HUser,
-        option?:SignOptions,
-    }) :Promise<{access_token:string, refresh_token:string}> {
+        option
+    }: {
+        issuer: string,
+        user: HUser,
+        option?: SignOptions,
+    }): Promise<{ access_token: string, refresh_token: string }> {
         const jwtid = randomUUID()
         const { accessSignature, refreshSignature } = await this.getTokenSignature({ role: user.role })
         const access_token = await this.createToken(

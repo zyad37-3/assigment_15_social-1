@@ -12,49 +12,14 @@ const connection_1 = require("./db/connection");
 const services_1 = require("./common/services");
 const node_util_1 = require("node:util");
 const node_stream_1 = require("node:stream");
-const graphql_1 = require("graphql");
 const express_2 = require("graphql-http/lib/use/express");
-const enum_1 = require("./common/enum");
+const graphql_1 = require("./module/graphql");
 const s3ResponsePipe = (0, node_util_1.promisify)(node_stream_1.pipeline);
 const app = (0, express_1.default)();
 (0, connection_1.bootstrapDB)(app, config_1.PORT);
 app.use((0, cors_1.default)(), express_1.default.json());
 app.use("/assets", express_1.default.static("./assets"));
-const schema = new graphql_1.GraphQLSchema({
-    query: new graphql_1.GraphQLObjectType({
-        name: 'Root_Schema',
-        description: 'type optional',
-        fields: {
-            sayHello: ({
-                type: graphql_1.GraphQLString,
-                description: 'say hello is your name and return',
-                resolve: () => {
-                    return 'hello';
-                }
-            }),
-            welcome: ({
-                type: graphql_1.GraphQLBoolean,
-                args: {
-                    gender: {
-                        type: new graphql_1.GraphQLEnumType({
-                            name: 'gender_enum',
-                            values: {
-                                MALE: { value: enum_1.genderEnum.MALE },
-                                FEMALE: { value: enum_1.genderEnum.FEMALE },
-                            },
-                        }),
-                        defaultValue: false
-                    }
-                },
-                resolve: async (parent, args) => {
-                    console.log(args);
-                    return true;
-                }
-            }),
-        }
-    })
-});
-app.all("/graphql", (0, express_2.createHandler)({ schema }));
+app.all("/graphql", (0, middleware_1.authentication)(), (0, express_2.createHandler)({ schema: graphql_1.schema, context: (req) => ({ req }) }));
 app.get("/uploads/pre_signed/*path", async (req, res, next) => {
     const Key = req.params.path.join("/");
     const { download = 'false', filename = req.params.path.pop() } = req.query;

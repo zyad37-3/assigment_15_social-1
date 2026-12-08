@@ -23,3 +23,4 @@ __exportStar(require("./post.interface"), exports);
 __exportStar(require("./follow.interface"), exports);
 __exportStar(require("./notification.interface"), exports);
 __exportStar(require("./friend.interface"), exports);
+__exportStar(require("./auth.interface"), exports);
